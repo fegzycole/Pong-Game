@@ -19,6 +19,18 @@ make
 
 Choose **VS AI** to play against the computer, or **VS Player** for local multiplayer!
 
+## Screenshots
+
+### Main Menu
+![Main Menu](screenshots/menu.png)
+
+Choose between VS AI mode, VS Player mode, or quit the game.
+
+### Gameplay
+![Gameplay](screenshots/game-play.png)
+
+Dynamic gameplay with real-time scoring, smooth paddle movement, and realistic ball physics.
+
 ## Features
 
 - **Two Game Modes**: Play against a realistic AI or challenge a friend in local multiplayer
@@ -163,6 +175,9 @@ capstone-project/
 ├── CMakeLists.txt          # Build configuration
 ├── README.md               # This file
 ├── .gitignore              # Git ignore file
+├── screenshots/            # Game screenshots
+│   ├── menu.png            # Main menu screenshot
+│   └── game-play.png       # Gameplay screenshot
 ├── include/                # All header files
 │   ├── Constants.h         # Game constants (speeds, sizes, colors, GameMode enum)
 │   ├── Game.h              # Main game controller
