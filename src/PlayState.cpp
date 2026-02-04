@@ -13,8 +13,9 @@
 #include <random>
 #include <string>
 
-PlayState::PlayState(Game* gameContext)
+PlayState::PlayState(Game* gameContext, GameMode mode)
     : GameStateBase(gameContext),
+      gameMode(mode),
       serveDelay(Constants::SERVE_DELAY),
       serveTimer(0.0f),
       waitingToServe(false),
@@ -23,8 +24,8 @@ PlayState::PlayState(Game* gameContext)
     int screenWidth = game->getScreenWidth();
     int screenHeight = game->getScreenHeight();
 
-    // Create player paddle (left side)
-    playerPaddle = std::make_unique<Paddle>(
+    // Create left paddle (Player 1)
+    leftPaddle = std::make_unique<Paddle>(
         Constants::PADDLE_OFFSET,
         screenHeight / 2.0f - Constants::PADDLE_HEIGHT / 2.0f,
         Constants::PADDLE_WIDTH,
@@ -33,8 +34,8 @@ PlayState::PlayState(Game* gameContext)
         screenHeight
     );
 
-    // Create AI paddle (right side)
-    aiPaddle = std::make_unique<Paddle>(
+    // Create right paddle (AI or Player 2)
+    rightPaddle = std::make_unique<Paddle>(
         screenWidth - Constants::PADDLE_OFFSET - Constants::PADDLE_WIDTH,
         screenHeight / 2.0f - Constants::PADDLE_HEIGHT / 2.0f,
         Constants::PADDLE_WIDTH,
@@ -50,14 +51,16 @@ PlayState::PlayState(Game* gameContext)
         Constants::BALL_RADIUS
     );
 
-    // Create AI
-    ai = std::make_unique<AI>(
-        Constants::AI_REACTION_TIME,
-        Constants::AI_PREDICTION_ERROR,
-        Constants::AI_MAX_SPEED,
-        screenWidth,
-        screenHeight
-    );
+    // Create AI only in VS_AI mode
+    if (gameMode == GameMode::VS_AI) {
+        ai = std::make_unique<AI>(
+            Constants::AI_REACTION_TIME,
+            Constants::AI_PREDICTION_ERROR,
+            Constants::AI_MAX_SPEED,
+            screenWidth,
+            screenHeight
+        );
+    }
 
     // Create scoreboard
     scoreBoard = std::make_unique<ScoreBoard>(Constants::WINNING_SCORE);
@@ -84,12 +87,14 @@ void PlayState::update(float deltaTime) {
         return;
     }
 
-    // Update AI
-    ai->update(deltaTime, *ball, *aiPaddle);
+    // Update AI (only in VS_AI mode)
+    if (gameMode == GameMode::VS_AI && ai) {
+        ai->update(deltaTime, *ball, *rightPaddle);
+    }
 
     // Update game objects
-    playerPaddle->update(deltaTime);
-    aiPaddle->update(deltaTime);
+    leftPaddle->update(deltaTime);
+    rightPaddle->update(deltaTime);
     ball->update(deltaTime);
 
     // Handle collisions
@@ -104,8 +109,8 @@ void PlayState::render(Renderer& renderer) {
     drawCenterLine(renderer);
 
     // Draw game objects
-    playerPaddle->render(renderer);
-    aiPaddle->render(renderer);
+    leftPaddle->render(renderer);
+    rightPaddle->render(renderer);
     ball->render(renderer);
 
     // Draw scores
@@ -129,12 +134,22 @@ void PlayState::handleInput(const InputHandler& input) {
         return;
     }
 
-    // Player movement (keep as continuous press for smooth movement)
-    if (input.isKeyPressed(SDL_SCANCODE_W) || input.isKeyPressed(SDL_SCANCODE_UP)) {
-        playerPaddle->moveUp(1.0f / 60.0f);  // Assume 60 FPS for input
+    // Player 1 movement (W/S keys)
+    if (input.isKeyPressed(SDL_SCANCODE_W)) {
+        leftPaddle->moveUp(1.0f / 60.0f);  // Assume 60 FPS for input
     }
-    if (input.isKeyPressed(SDL_SCANCODE_S) || input.isKeyPressed(SDL_SCANCODE_DOWN)) {
-        playerPaddle->moveDown(1.0f / 60.0f);
+    if (input.isKeyPressed(SDL_SCANCODE_S)) {
+        leftPaddle->moveDown(1.0f / 60.0f);
+    }
+
+    // Player 2 movement (Arrow keys) - only in VS_PLAYER mode
+    if (gameMode == GameMode::VS_PLAYER) {
+        if (input.isKeyPressed(SDL_SCANCODE_UP)) {
+            rightPaddle->moveUp(1.0f / 60.0f);
+        }
+        if (input.isKeyPressed(SDL_SCANCODE_DOWN)) {
+            rightPaddle->moveDown(1.0f / 60.0f);
+        }
     }
 }
 
@@ -164,30 +179,30 @@ void PlayState::handleCollisions() {
     }
 
     // Paddle collisions
-    if (CollisionDetector::checkBallPaddle(*ball, *playerPaddle)) {
+    if (CollisionDetector::checkBallPaddle(*ball, *leftPaddle)) {
         ball->reverseX();
         ball->increaseSpeed();
 
         // Add spin based on where ball hits paddle
-        float paddleCenter = playerPaddle->getY() + playerPaddle->getHeight() / 2.0f;
-        float hitPosition = (ball->getY() - paddleCenter) / (playerPaddle->getHeight() / 2.0f);
+        float paddleCenter = leftPaddle->getY() + leftPaddle->getHeight() / 2.0f;
+        float hitPosition = (ball->getY() - paddleCenter) / (leftPaddle->getHeight() / 2.0f);
         ball->addSpin(hitPosition * Constants::MAX_SPIN_FACTOR);
 
         // Prevent sticking
-        ball->setX(playerPaddle->getX() + playerPaddle->getWidth() + ball->getRadius() + 1);
+        ball->setX(leftPaddle->getX() + leftPaddle->getWidth() + ball->getRadius() + 1);
     }
 
-    if (CollisionDetector::checkBallPaddle(*ball, *aiPaddle)) {
+    if (CollisionDetector::checkBallPaddle(*ball, *rightPaddle)) {
         ball->reverseX();
         ball->increaseSpeed();
 
         // Add spin
-        float paddleCenter = aiPaddle->getY() + aiPaddle->getHeight() / 2.0f;
-        float hitPosition = (ball->getY() - paddleCenter) / (aiPaddle->getHeight() / 2.0f);
+        float paddleCenter = rightPaddle->getY() + rightPaddle->getHeight() / 2.0f;
+        float hitPosition = (ball->getY() - paddleCenter) / (rightPaddle->getHeight() / 2.0f);
         ball->addSpin(hitPosition * Constants::MAX_SPIN_FACTOR);
 
         // Prevent sticking
-        ball->setX(aiPaddle->getX() - ball->getRadius() - 1);
+        ball->setX(rightPaddle->getX() - ball->getRadius() - 1);
     }
 }
 
@@ -220,9 +235,11 @@ void PlayState::checkScoring() {
 
 void PlayState::resetRound() {
     ball->reset();
-    playerPaddle->reset();
-    aiPaddle->reset();
-    ai->reset();
+    leftPaddle->reset();
+    rightPaddle->reset();
+    if (gameMode == GameMode::VS_AI && ai) {
+        ai->reset();
+    }
     serveTimer = serveDelay;
     waitingToServe = true;
 }

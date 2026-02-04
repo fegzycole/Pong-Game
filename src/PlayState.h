@@ -2,6 +2,7 @@
 #define PLAYSTATE_H
 
 #include "GameStateBase.h"
+#include "../include/Constants.h"
 #include <memory>
 #include <random>
 
@@ -12,8 +13,9 @@ class ScoreBoard;
 
 class PlayState : public GameStateBase {
 private:
-    std::unique_ptr<Paddle> playerPaddle;
-    std::unique_ptr<Paddle> aiPaddle;
+    GameMode gameMode;
+    std::unique_ptr<Paddle> leftPaddle;
+    std::unique_ptr<Paddle> rightPaddle;
     std::unique_ptr<Ball> ball;
     std::unique_ptr<AI> ai;
     std::unique_ptr<ScoreBoard> scoreBoard;
@@ -25,7 +27,7 @@ private:
     std::mt19937 randomGenerator;
 
 public:
-    explicit PlayState(Game* gameContext);
+    explicit PlayState(Game* gameContext, GameMode mode);
     ~PlayState();
 
     void enter() override;

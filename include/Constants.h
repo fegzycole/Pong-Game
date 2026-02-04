@@ -3,6 +3,11 @@
 
 #include <cstdint>
 
+enum class GameMode {
+    VS_AI,
+    VS_PLAYER
+};
+
 namespace Constants {
     // Screen
     constexpr int SCREEN_WIDTH = 800;

@@ -25,20 +25,27 @@ void MenuState::render(Renderer& renderer) {
     int centerY = renderer.getHeight() / 2;
 
     // Draw title "PONG"
-    renderer.drawText("PONG", centerX - 60, centerY - 120, 40);
+    renderer.drawText("PONG", centerX - 60, centerY - 140, 40);
 
-    // Draw "START" option (highlighted if selected)
+    // Draw "VS AI" option (highlighted if selected)
     if (selectedOption == 0) {
-        renderer.drawText("> START <", centerX - 75, centerY - 10, 32);
+        renderer.drawText(">  VS AI  <", centerX - 85, centerY - 30, 32);
     } else {
-        renderer.drawText("  START  ", centerX - 75, centerY - 10, 32);
+        renderer.drawText("   VS AI   ", centerX - 85, centerY - 30, 32);
+    }
+
+    // Draw "VS PLAYER" option (highlighted if selected)
+    if (selectedOption == 1) {
+        renderer.drawText("> VS PLAYER <", centerX - 110, centerY + 20, 32);
+    } else {
+        renderer.drawText("  VS PLAYER  ", centerX - 110, centerY + 20, 32);
     }
 
     // Draw "QUIT" option (highlighted if selected)
-    if (selectedOption == 1) {
-        renderer.drawText(">  QUIT  <", centerX - 75, centerY + 40, 32);
+    if (selectedOption == 2) {
+        renderer.drawText(">  QUIT  <", centerX - 75, centerY + 70, 32);
     } else {
-        renderer.drawText("   QUIT   ", centerX - 75, centerY + 40, 32);
+        renderer.drawText("   QUIT   ", centerX - 75, centerY + 70, 32);
     }
 
     // Draw instructions
@@ -49,17 +56,22 @@ void MenuState::render(Renderer& renderer) {
 void MenuState::handleInput(const InputHandler& input) {
     // Navigate menu
     if (input.isKeyJustPressed(SDL_SCANCODE_UP) || input.isKeyJustPressed(SDL_SCANCODE_W)) {
-        selectedOption = 0;
+        selectedOption--;
+        if (selectedOption < 0) selectedOption = 2;
     }
     if (input.isKeyJustPressed(SDL_SCANCODE_DOWN) || input.isKeyJustPressed(SDL_SCANCODE_S)) {
-        selectedOption = 1;
+        selectedOption++;
+        if (selectedOption > 2) selectedOption = 0;
     }
 
     // Select option
     if (input.isKeyJustPressed(SDL_SCANCODE_RETURN) || input.isKeyJustPressed(SDL_SCANCODE_SPACE)) {
         if (selectedOption == 0) {
-            // Start game
-            game->changeState(std::make_unique<PlayState>(game));
+            // Start game - VS AI
+            game->changeState(std::make_unique<PlayState>(game, GameMode::VS_AI));
+        } else if (selectedOption == 1) {
+            // Start game - VS PLAYER
+            game->changeState(std::make_unique<PlayState>(game, GameMode::VS_PLAYER));
         } else {
             // Quit
             game->quit();
