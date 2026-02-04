@@ -2,7 +2,7 @@
 #define PLAYSTATE_H
 
 #include "GameStateBase.h"
-#include "../include/Constants.h"
+#include "Constants.h"
 #include <memory>
 #include <random>
 

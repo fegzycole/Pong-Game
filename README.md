@@ -127,24 +127,38 @@ capstone-project/
 ├── CMakeLists.txt          # Build configuration
 ├── README.md               # This file
 ├── .gitignore              # Git ignore file
-├── include/
-│   └── Constants.h         # Game constants (speeds, sizes, colors)
-└── src/
+├── include/                # All header files
+│   ├── Constants.h         # Game constants (speeds, sizes, colors, GameMode enum)
+│   ├── Game.h              # Main game controller
+│   ├── Renderer.h          # SDL2 rendering with SDL2_ttf
+│   ├── InputHandler.h      # Keyboard input with debouncing
+│   ├── GameObject.h        # Base class for game entities
+│   ├── Paddle.h            # Paddle entity
+│   ├── Ball.h              # Ball physics
+│   ├── AI.h                # AI opponent
+│   ├── CollisionDetector.h # Collision detection
+│   ├── ScoreBoard.h        # Score tracking
+│   ├── GameStateBase.h     # State base class
+│   ├── MenuState.h         # Main menu state
+│   ├── PlayState.h         # Main gameplay state
+│   ├── PauseState.h        # Pause menu state
+│   └── GameOverState.h     # Game over state
+└── src/                    # All implementation files
     ├── main.cpp            # Entry point
-    ├── Game.h/cpp          # Main game controller and loop
-    ├── Renderer.h/cpp      # SDL2 rendering with SDL2_ttf text
-    ├── InputHandler.h/cpp  # Keyboard input with debouncing
-    ├── GameObject.h/cpp    # Base class for game entities
-    ├── Paddle.h/cpp        # Paddle entity with movement
-    ├── Ball.h/cpp          # Ball physics with spin
-    ├── AI.h/cpp            # Realistic AI opponent
-    ├── CollisionDetector.h/cpp  # Collision detection
-    ├── ScoreBoard.h/cpp    # Score tracking
-    ├── GameStateBase.h/cpp # State base class
-    ├── MenuState.h/cpp     # Main menu state
-    ├── PlayState.h/cpp     # Main gameplay state
-    ├── PauseState.h/cpp    # Pause menu state
-    └── GameOverState.h/cpp # Game over state
+    ├── Game.cpp            # Game loop and state management
+    ├── Renderer.cpp        # SDL2 rendering implementation
+    ├── InputHandler.cpp    # Input handling implementation
+    ├── GameObject.cpp      # GameObject base implementation
+    ├── Paddle.cpp          # Paddle movement logic
+    ├── Ball.cpp            # Ball physics implementation
+    ├── AI.cpp              # AI behavior implementation
+    ├── CollisionDetector.cpp # Collision detection logic
+    ├── ScoreBoard.cpp      # Score tracking implementation
+    ├── GameStateBase.cpp   # State base implementation
+    ├── MenuState.cpp       # Menu state implementation
+    ├── PlayState.cpp       # Gameplay state implementation
+    ├── PauseState.cpp      # Pause state implementation
+    └── GameOverState.cpp   # Game over state implementation
 ```
 
 ## Technical Details

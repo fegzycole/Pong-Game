@@ -1,6 +1,6 @@
-#include "Paddle.h"
-#include "Renderer.h"
-#include "Constants.h"
+#include "../include/Paddle.h"
+#include "../include/Renderer.h"
+#include "../include/Constants.h"
 #include <algorithm>
 
 Paddle::Paddle(float x, float y, float width, float height, float speed, int screenHeight)

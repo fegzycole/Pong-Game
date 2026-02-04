@@ -1,5 +1,5 @@
-#include "Ball.h"
-#include "Renderer.h"
+#include "../include/Ball.h"
+#include "../include/Renderer.h"
 #include "../include/Constants.h"
 #include <cmath>
 #include <algorithm>

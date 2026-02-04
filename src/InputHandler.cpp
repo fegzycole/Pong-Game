@@ -1,4 +1,4 @@
-#include "InputHandler.h"
+#include "../include/InputHandler.h"
 
 InputHandler::InputHandler() : keyboardState(nullptr), quitRequested(false) {
     keyboardState = SDL_GetKeyboardState(nullptr);

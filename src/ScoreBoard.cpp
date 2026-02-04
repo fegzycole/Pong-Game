@@ -1,4 +1,4 @@
-#include "ScoreBoard.h"
+#include "../include/ScoreBoard.h"
 
 ScoreBoard::ScoreBoard(int winScore)
     : playerScore(0), aiScore(0), winningScore(winScore) {

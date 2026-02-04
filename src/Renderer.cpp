@@ -1,4 +1,4 @@
-#include "Renderer.h"
+#include "../include/Renderer.h"
 #include "../include/Constants.h"
 #include <stdexcept>
 #include <cmath>

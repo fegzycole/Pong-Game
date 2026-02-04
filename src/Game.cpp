@@ -1,8 +1,8 @@
-#include "Game.h"
-#include "Renderer.h"
-#include "InputHandler.h"
-#include "GameStateBase.h"
-#include "MenuState.h"
+#include "../include/Game.h"
+#include "../include/Renderer.h"
+#include "../include/InputHandler.h"
+#include "../include/GameStateBase.h"
+#include "../include/MenuState.h"
 #include "../include/Constants.h"
 #include <algorithm>
 

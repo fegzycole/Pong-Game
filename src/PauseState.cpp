@@ -1,9 +1,9 @@
-#include "PauseState.h"
-#include "PlayState.h"
-#include "MenuState.h"
-#include "Game.h"
-#include "Renderer.h"
-#include "InputHandler.h"
+#include "../include/PauseState.h"
+#include "../include/PlayState.h"
+#include "../include/MenuState.h"
+#include "../include/Game.h"
+#include "../include/Renderer.h"
+#include "../include/InputHandler.h"
 #include "../include/Constants.h"
 #include <memory>
 
