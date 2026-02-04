@@ -60,15 +60,15 @@ void PauseState::handleInput(const InputHandler& input) {
     if (input.isKeyJustPressed(SDL_SCANCODE_RETURN) || input.isKeyJustPressed(SDL_SCANCODE_SPACE)) {
         if (selectedOption == 0) {
             // Resume game
-            game->changeState(std::make_unique<PlayState>(game));
+            game->resumeState();
         } else {
-            // Return to menu
+            // Return to menu (clears paused state)
             game->changeState(std::make_unique<MenuState>(game));
         }
     }
 
     // Quick resume with ESC
     if (input.isKeyJustPressed(SDL_SCANCODE_ESCAPE)) {
-        game->changeState(std::make_unique<PlayState>(game));
+        game->resumeState();
     }
 }

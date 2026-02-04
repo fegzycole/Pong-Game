@@ -125,7 +125,7 @@ void PlayState::render(Renderer& renderer) {
 void PlayState::handleInput(const InputHandler& input) {
     // Pause game
     if (input.isKeyJustPressed(SDL_SCANCODE_ESCAPE)) {
-        game->changeState(std::make_unique<PauseState>(game));
+        game->pauseState(std::make_unique<PauseState>(game));
         return;
     }
 

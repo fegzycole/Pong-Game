@@ -8,7 +8,7 @@
 
 Game::Game()
     : renderer(nullptr), inputHandler(nullptr), currentState(nullptr),
-      running(false), lastFrameTime(0), deltaTime(0.0f) {
+      pausedState(nullptr), running(false), lastFrameTime(0), deltaTime(0.0f) {
 
     renderer = std::make_unique<Renderer>(
         Constants::SCREEN_WIDTH,
@@ -57,6 +57,30 @@ void Game::changeState(std::unique_ptr<GameStateBase> newState) {
     currentState = std::move(newState);
     if (currentState) {
         currentState->enter();
+    }
+}
+
+void Game::pauseState(std::unique_ptr<GameStateBase> newState) {
+    // Store current state (without exiting it)
+    pausedState = std::move(currentState);
+
+    // Switch to pause state
+    currentState = std::move(newState);
+    if (currentState) {
+        currentState->enter();
+    }
+}
+
+void Game::resumeState() {
+    // Exit pause state
+    if (currentState) {
+        currentState->exit();
+    }
+
+    // Restore paused state
+    if (pausedState) {
+        currentState = std::move(pausedState);
+        pausedState = nullptr;
     }
 }
 
