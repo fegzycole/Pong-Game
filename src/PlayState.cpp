@@ -1,0 +1,254 @@
+#include "PlayState.h"
+#include "PauseState.h"
+#include "GameOverState.h"
+#include "Game.h"
+#include "Paddle.h"
+#include "Ball.h"
+#include "AI.h"
+#include "ScoreBoard.h"
+#include "CollisionDetector.h"
+#include "Renderer.h"
+#include "InputHandler.h"
+#include "../include/Constants.h"
+#include <random>
+#include <string>
+
+PlayState::PlayState(Game* gameContext)
+    : GameStateBase(gameContext),
+      serveDelay(Constants::SERVE_DELAY),
+      serveTimer(0.0f),
+      waitingToServe(false),
+      randomGenerator(std::random_device()()) {
+
+    int screenWidth = game->getScreenWidth();
+    int screenHeight = game->getScreenHeight();
+
+    // Create player paddle (left side)
+    playerPaddle = std::make_unique<Paddle>(
+        Constants::PADDLE_OFFSET,
+        screenHeight / 2.0f - Constants::PADDLE_HEIGHT / 2.0f,
+        Constants::PADDLE_WIDTH,
+        Constants::PADDLE_HEIGHT,
+        Constants::PADDLE_SPEED,
+        screenHeight
+    );
+
+    // Create AI paddle (right side)
+    aiPaddle = std::make_unique<Paddle>(
+        screenWidth - Constants::PADDLE_OFFSET - Constants::PADDLE_WIDTH,
+        screenHeight / 2.0f - Constants::PADDLE_HEIGHT / 2.0f,
+        Constants::PADDLE_WIDTH,
+        Constants::PADDLE_HEIGHT,
+        Constants::PADDLE_SPEED,
+        screenHeight
+    );
+
+    // Create ball
+    ball = std::make_unique<Ball>(
+        screenWidth / 2.0f,
+        screenHeight / 2.0f,
+        Constants::BALL_RADIUS
+    );
+
+    // Create AI
+    ai = std::make_unique<AI>(
+        Constants::AI_REACTION_TIME,
+        Constants::AI_PREDICTION_ERROR,
+        Constants::AI_MAX_SPEED,
+        screenWidth,
+        screenHeight
+    );
+
+    // Create scoreboard
+    scoreBoard = std::make_unique<ScoreBoard>(Constants::WINNING_SCORE);
+}
+
+PlayState::~PlayState() = default;
+
+void PlayState::enter() {
+    serveTimer = serveDelay;
+    waitingToServe = true;
+}
+
+void PlayState::exit() {
+}
+
+void PlayState::update(float deltaTime) {
+    // Handle serve delay
+    if (waitingToServe) {
+        serveTimer -= deltaTime;
+        if (serveTimer <= 0) {
+            serveBall();
+            waitingToServe = false;
+        }
+        return;
+    }
+
+    // Update AI
+    ai->update(deltaTime, *ball, *aiPaddle);
+
+    // Update game objects
+    playerPaddle->update(deltaTime);
+    aiPaddle->update(deltaTime);
+    ball->update(deltaTime);
+
+    // Handle collisions
+    handleCollisions();
+
+    // Check scoring
+    checkScoring();
+}
+
+void PlayState::render(Renderer& renderer) {
+    // Draw center line
+    drawCenterLine(renderer);
+
+    // Draw game objects
+    playerPaddle->render(renderer);
+    aiPaddle->render(renderer);
+    ball->render(renderer);
+
+    // Draw scores
+    drawScores(renderer);
+
+    // Draw serve countdown if waiting
+    if (waitingToServe) {
+        int centerX = renderer.getWidth() / 2;
+        int centerY = renderer.getHeight() / 2;
+        renderer.drawRect(centerX - 20, centerY - 20, 40, 40,
+                          Constants::Colors::FOREGROUND_R,
+                          Constants::Colors::FOREGROUND_G,
+                          Constants::Colors::FOREGROUND_B);
+    }
+}
+
+void PlayState::handleInput(const InputHandler& input) {
+    // Pause game
+    if (input.isKeyJustPressed(SDL_SCANCODE_ESCAPE)) {
+        game->changeState(std::make_unique<PauseState>(game));
+        return;
+    }
+
+    // Player movement (keep as continuous press for smooth movement)
+    if (input.isKeyPressed(SDL_SCANCODE_W) || input.isKeyPressed(SDL_SCANCODE_UP)) {
+        playerPaddle->moveUp(1.0f / 60.0f);  // Assume 60 FPS for input
+    }
+    if (input.isKeyPressed(SDL_SCANCODE_S) || input.isKeyPressed(SDL_SCANCODE_DOWN)) {
+        playerPaddle->moveDown(1.0f / 60.0f);
+    }
+}
+
+void PlayState::serveBall() {
+    std::uniform_int_distribution<> dirDist(0, 1);
+    std::uniform_real_distribution<> angleDist(-30.0f, 30.0f);
+
+    bool toLeft = dirDist(randomGenerator) == 0;
+    float angle = angleDist(randomGenerator);
+
+    ball->serve(toLeft, angle);
+}
+
+void PlayState::handleCollisions() {
+    if (!ball->getIsServed()) return;
+
+    int screenHeight = game->getScreenHeight();
+
+    // Wall collisions
+    if (CollisionDetector::checkBallTopWall(*ball)) {
+        ball->reverseY();
+        ball->setY(ball->getRadius());  // Prevent sticking
+    }
+    if (CollisionDetector::checkBallBottomWall(*ball, screenHeight)) {
+        ball->reverseY();
+        ball->setY(screenHeight - ball->getRadius());
+    }
+
+    // Paddle collisions
+    if (CollisionDetector::checkBallPaddle(*ball, *playerPaddle)) {
+        ball->reverseX();
+        ball->increaseSpeed();
+
+        // Add spin based on where ball hits paddle
+        float paddleCenter = playerPaddle->getY() + playerPaddle->getHeight() / 2.0f;
+        float hitPosition = (ball->getY() - paddleCenter) / (playerPaddle->getHeight() / 2.0f);
+        ball->addSpin(hitPosition * Constants::MAX_SPIN_FACTOR);
+
+        // Prevent sticking
+        ball->setX(playerPaddle->getX() + playerPaddle->getWidth() + ball->getRadius() + 1);
+    }
+
+    if (CollisionDetector::checkBallPaddle(*ball, *aiPaddle)) {
+        ball->reverseX();
+        ball->increaseSpeed();
+
+        // Add spin
+        float paddleCenter = aiPaddle->getY() + aiPaddle->getHeight() / 2.0f;
+        float hitPosition = (ball->getY() - paddleCenter) / (aiPaddle->getHeight() / 2.0f);
+        ball->addSpin(hitPosition * Constants::MAX_SPIN_FACTOR);
+
+        // Prevent sticking
+        ball->setX(aiPaddle->getX() - ball->getRadius() - 1);
+    }
+}
+
+void PlayState::checkScoring() {
+    if (!ball->getIsServed()) return;
+
+    int screenWidth = game->getScreenWidth();
+
+    // Check if ball went off screen
+    if (CollisionDetector::checkBallLeftBounds(*ball)) {
+        // AI scores
+        scoreBoard->incrementAI();
+        resetRound();
+
+        if (scoreBoard->hasWinner()) {
+            // Transition to game over state
+            game->changeState(std::make_unique<GameOverState>(game, scoreBoard->playerWon()));
+        }
+    } else if (CollisionDetector::checkBallRightBounds(*ball, screenWidth)) {
+        // Player scores
+        scoreBoard->incrementPlayer();
+        resetRound();
+
+        if (scoreBoard->hasWinner()) {
+            // Transition to game over state
+            game->changeState(std::make_unique<GameOverState>(game, scoreBoard->playerWon()));
+        }
+    }
+}
+
+void PlayState::resetRound() {
+    ball->reset();
+    playerPaddle->reset();
+    aiPaddle->reset();
+    ai->reset();
+    serveTimer = serveDelay;
+    waitingToServe = true;
+}
+
+void PlayState::drawCenterLine(Renderer& renderer) {
+    int centerX = renderer.getWidth() / 2;
+    int dashHeight = 10;
+    int dashGap = 10;
+
+    for (int y = 0; y < renderer.getHeight(); y += dashHeight + dashGap) {
+        renderer.drawRect(centerX - 2, y, 4, dashHeight,
+                          Constants::Colors::FOREGROUND_R,
+                          Constants::Colors::FOREGROUND_G,
+                          Constants::Colors::FOREGROUND_B);
+    }
+}
+
+void PlayState::drawScores(Renderer& renderer) {
+    int scoreY = 20;
+    int digitSize = 40;  // Size for text display
+
+    // Player score (left side - quarter from left edge)
+    std::string playerScoreStr = std::to_string(scoreBoard->getPlayerScore());
+    renderer.drawText(playerScoreStr, renderer.getWidth() / 4 - 10, scoreY, digitSize);
+
+    // AI score (right side - three quarters from left edge)
+    std::string aiScoreStr = std::to_string(scoreBoard->getAIScore());
+    renderer.drawText(aiScoreStr, (renderer.getWidth() * 3) / 4 - 10, scoreY, digitSize);
+}
