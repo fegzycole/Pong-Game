@@ -1,9 +1,27 @@
 # Pong Game
 
-A classic Pong game implementation in C++ using SDL2, featuring User vs AI gameplay with realistic AI behavior.
+A classic Pong game implementation in C++ using SDL2, featuring both single-player (VS AI) and local multiplayer (VS Player) modes.
+
+## Quick Start
+
+```bash
+# Install dependencies (macOS)
+brew install sdl2 sdl2_ttf
+
+# Build
+mkdir build && cd build
+cmake ..
+make
+
+# Run
+./pong
+```
+
+Choose **VS AI** to play against the computer, or **VS Player** for local multiplayer!
 
 ## Features
 
+- **Two Game Modes**: Play against a realistic AI or challenge a friend in local multiplayer
 - **Full Game States**: Complete menu system, pause functionality, and game over screens
 - **Enhanced Gameplay**: Ball speed increases on paddle hits, serve system with delay, dynamic ball spin based on paddle hit position
 - **Realistic AI Opponent**: AI with reaction time delays, prediction errors, and speed limits for human-like gameplay
@@ -70,14 +88,32 @@ make
 
 ### Menu Navigation
 - **W/S** or **Arrow Keys**: Navigate menu options
-- **Enter** or **Space**: Select menu option
-- **ESC**: Quick resume from pause screen
+- **Enter**: Select menu option
 
-### Gameplay
-- **W** or **Up Arrow**: Move player paddle up
-- **S** or **Down Arrow**: Move player paddle down
+### Gameplay - VS AI Mode
+- **W**: Move Player 1 paddle up
+- **S**: Move Player 1 paddle down
 - **ESC**: Pause game
+
+### Gameplay - VS Player Mode
+- **Player 1 (Left Paddle)**:
+  - **W**: Move up
+  - **S**: Move down
+- **Player 2 (Right Paddle)**:
+  - **Up Arrow**: Move up
+  - **Down Arrow**: Move down
+- **ESC**: Pause game
+
+### General
 - **Close Window**: Quit game
+
+## Game Modes
+
+### VS AI
+Play against a computer-controlled opponent with realistic behavior. The AI features reaction delays, prediction errors, and speed limitations to provide a challenging but beatable opponent.
+
+### VS Player
+Challenge a friend on the same keyboard. Player 1 uses W/S keys, Player 2 uses arrow keys. Perfect for local multiplayer fun!
 
 ## Game Rules
 
@@ -87,7 +123,7 @@ make
 - Ball bounces off paddles with increased speed and spin
 - Ball going off the left or right side scores a point for the opposite player
 - After each point, there's a 0.5 second delay before the ball is served
-- From the game over screen, you can play again or return to the menu
+- From the game over screen, you can return to the main menu
 - Press ESC during gameplay to pause
 
 ## Architecture
@@ -99,19 +135,19 @@ make
 - **Single-threaded**: Efficient design for 2D gameplay
 
 ### Key Components
-- **Game**: Main controller with game loop and state management
+- **Game**: Main controller with game loop, state management, and pause/resume functionality
 - **GameStateBase**: Abstract base class for all game states
-- **MenuState**: Main menu with start/quit options
-- **PlayState**: Core gameplay logic with collision detection and scoring
+- **MenuState**: Main menu with game mode selection (VS AI, VS Player, Quit)
+- **PlayState**: Core gameplay logic with collision detection, scoring, and mode-specific behavior
 - **PauseState**: Pause menu with resume/menu options
-- **GameOverState**: Winner display with replay/menu options
+- **GameOverState**: Winner display that shows appropriate message based on game mode
 - **Renderer**: SDL2 wrapper with SDL2_ttf text rendering
 - **InputHandler**: Keyboard input processing with key debouncing for precise input detection
-- **AI**: Realistic opponent with reaction delays and prediction errors
+- **AI**: Realistic opponent with reaction delays and prediction errors (VS AI mode only)
 - **CollisionDetector**: Circle-rectangle collision detection
-- **ScoreBoard**: Score tracking with win detection
-- **GameObject**: Base class for game entities
-- **Paddle**: Player and AI paddle with movement constraints
+- **ScoreBoard**: Score tracking with left/right side scoring (mode-agnostic)
+- **GameObject**: Base class for game entities (Paddle, Ball)
+- **Paddle**: Paddle entity with movement constraints (used by both players and AI)
 - **Ball**: Ball physics with spin and speed management
 
 ### Memory Management
@@ -211,12 +247,21 @@ make
 
 This project is for educational purposes.
 
+## Key Highlights
+
+- **Dual Mode Design**: Single codebase supporting both AI and multiplayer modes
+- **Intelligent State Management**: Pause/resume preserves game state without reconstruction
+- **Clean Architecture**: Separation of headers and implementation, mode-agnostic components
+- **No Memory Leaks**: RAII throughout, smart pointers only
+- **Frame Rate Independent**: Delta time-based physics for consistent gameplay
+
 ## Credits
 
 Developed as a capstone project demonstrating:
 - Modern C++ practices (C++17)
 - SDL2 game development with SDL2_ttf
-- Object-oriented design patterns (State pattern, Inheritance)
-- Proper memory management (RAII, smart pointers)
-- Real-time game loop implementation
+- Object-oriented design patterns (State pattern, Inheritance, RAII)
+- Proper memory management with smart pointers
+- Real-time game loop implementation with delta time
 - Input handling with key debouncing
+- Mode-agnostic component design for flexibility
