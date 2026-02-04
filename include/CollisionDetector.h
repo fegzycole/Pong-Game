@@ -1,4 +1,5 @@
 #ifndef COLLISIONDETECTOR_H
+
 #define COLLISIONDETECTOR_H
 
 class Ball;
@@ -16,4 +17,4 @@ public:
     static bool checkBallRightBounds(const Ball& ball, int screenWidth);
 };
 
-#endif // COLLISIONDETECTOR_H
+#endif

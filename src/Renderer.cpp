@@ -1,6 +1,9 @@
-#include "../include/Renderer.h"
-#include "../include/Constants.h"
+#include "Renderer.h"
+
+#include "Constants.h"
+
 #include <stdexcept>
+
 #include <cmath>
 
 Renderer::Renderer(int width, int height, const std::string &title)
@@ -43,18 +46,17 @@ Renderer::Renderer(int width, int height, const std::string &title)
         throw std::runtime_error("Renderer creation failed: " + std::string(SDL_GetError()));
     }
 
-    // Try to load a system font (monospace for retro look) - default size 32
     const char *fontPaths[] = {
-        "/System/Library/Fonts/Monaco.ttf",                    // macOS
-        "/System/Library/Fonts/Supplemental/Courier New.ttf",  // macOSfor
-        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", // Linux
-        "/usr/share/fonts/TTF/DejaVuSansMono.ttf",             // Linux
-        "C:\\Windows\\Fonts\\cour.ttf"                         // Windows
+        "/System/Library/Fonts/Monaco.ttf",
+        "/System/Library/Fonts/Supplemental/Courier New.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
+        "C:\\Windows\\Fonts\\cour.ttf"
     };
 
     for (const char *path : fontPaths)
     {
-        font = TTF_OpenFont(path, 32); // Default size, will be scaled in drawText
+        font = TTF_OpenFont(path, 32);
         if (font)
             break;
     }
@@ -113,7 +115,6 @@ void Renderer::drawCircle(float x, float y, float radius,
 {
     SDL_SetRenderDrawColor(renderer, r, g, b, a);
 
-    // Midpoint circle algorithm
     int centerX = static_cast<int>(x);
     int centerY = static_cast<int>(y);
     int rad = static_cast<int>(radius);
@@ -148,38 +149,32 @@ void Renderer::drawText(const std::string &text, int x, int y, int size)
     if (!font || text.empty())
         return;
 
-    // Create surface from text
     SDL_Color color = {255, 255, 255, 255};
     SDL_Surface *surface = TTF_RenderText_Solid(font, text.c_str(), color);
 
     if (!surface)
     {
-        return; // Failed to render text
+        return;
     }
 
-    // Create texture from surface
     SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
     SDL_FreeSurface(surface);
 
     if (!texture)
     {
-        return; // Failed to create texture
+        return;
     }
 
-    // Get texture dimensions and scale based on requested size
     int texW = 0;
     int texH = 0;
     SDL_QueryTexture(texture, nullptr, nullptr, &texW, &texH);
 
-    // Scale based on size parameter (32 is base size)
     float scale = size / 32.0f;
     int scaledW = static_cast<int>(texW * scale);
     int scaledH = static_cast<int>(texH * scale);
 
-    // Render texture with scaling
     SDL_Rect dstRect = {x, y, scaledW, scaledH};
     SDL_RenderCopy(renderer, texture, nullptr, &dstRect);
 
-    // Clean up
     SDL_DestroyTexture(texture);
 }

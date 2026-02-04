@@ -1,9 +1,15 @@
-#include "../include/Game.h"
-#include "../include/Renderer.h"
-#include "../include/InputHandler.h"
-#include "../include/GameStateBase.h"
-#include "../include/MenuState.h"
-#include "../include/Constants.h"
+#include "Game.h"
+
+#include "Renderer.h"
+
+#include "InputHandler.h"
+
+#include "GameStateBase.h"
+
+#include "MenuState.h"
+
+#include "Constants.h"
+
 #include <algorithm>
 
 Game::Game()
@@ -18,7 +24,6 @@ Game::Game()
 
     inputHandler = std::make_unique<InputHandler>();
 
-    // Start with menu state
     currentState = std::make_unique<MenuState>(this);
     currentState->enter();
 }
@@ -61,10 +66,9 @@ void Game::changeState(std::unique_ptr<GameStateBase> newState) {
 }
 
 void Game::pauseState(std::unique_ptr<GameStateBase> newState) {
-    // Store current state (without exiting it)
+
     pausedState = std::move(currentState);
 
-    // Switch to pause state
     currentState = std::move(newState);
     if (currentState) {
         currentState->enter();
@@ -72,12 +76,11 @@ void Game::pauseState(std::unique_ptr<GameStateBase> newState) {
 }
 
 void Game::resumeState() {
-    // Exit pause state
+
     if (currentState) {
         currentState->exit();
     }
 
-    // Restore paused state
     if (pausedState) {
         currentState = std::move(pausedState);
         pausedState = nullptr;
@@ -94,9 +97,8 @@ int Game::getScreenHeight() const {
 
 void Game::calculateDeltaTime() {
     Uint32 currentTime = SDL_GetTicks();
-    deltaTime = (currentTime - lastFrameTime) / 1000.0f;  // Convert to seconds
+    deltaTime = (currentTime - lastFrameTime) / 1000.0f;
 
-    // Cap delta time to prevent spiral of death
     if (deltaTime > 0.05f) {
         deltaTime = 0.05f;
     }

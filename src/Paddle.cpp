@@ -1,14 +1,17 @@
-#include "../include/Paddle.h"
-#include "../include/Renderer.h"
-#include "../include/Constants.h"
+#include "Paddle.h"
+
+#include "Renderer.h"
+
+#include "Constants.h"
+
 #include <algorithm>
 
 Paddle::Paddle(float x, float y, float width, float height, float speed, int screenHeight)
     : GameObject(x, y, width, height), speed(speed), initialX(x), initialY(y), screenHeight(screenHeight) {
 }
 
-void Paddle::update(float /*deltaTime*/) {
-    // Paddle movement is handled by moveUp/moveDown methods
+void Paddle::update(float ) {
+
 }
 
 void Paddle::render(Renderer& renderer) const {
@@ -20,12 +23,12 @@ void Paddle::render(Renderer& renderer) const {
 
 void Paddle::moveUp(float deltaTime) {
     y -= speed * deltaTime;
-    y = std::max(y, 0.0f);  // Clamp to top
+    y = std::max(y, 0.0f);
 }
 
 void Paddle::moveDown(float deltaTime) {
     y += speed * deltaTime;
-    y = std::min(y, static_cast<float>(screenHeight) - height);  // Clamp to bottom
+    y = std::min(y, static_cast<float>(screenHeight) - height);
 }
 
 void Paddle::reset() {

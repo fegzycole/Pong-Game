@@ -1,8 +1,10 @@
-#include "../include/Game.h"
+#include "Game.h"
+
 #include <iostream>
+
 #include <exception>
 
-int main(int /*argc*/, char* /*argv*/[]) {
+int main(int , char* []) {
     try {
         Game game;
         game.run();

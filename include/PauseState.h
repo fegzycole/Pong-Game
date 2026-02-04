@@ -1,11 +1,12 @@
 #ifndef PAUSESTATE_H
+
 #define PAUSESTATE_H
 
 #include "GameStateBase.h"
 
 class PauseState : public GameStateBase {
 private:
-    int selectedOption;  // 0 = Resume, 1 = Menu
+    int selectedOption;
 
 public:
     explicit PauseState(Game* gameContext);
@@ -17,4 +18,4 @@ public:
     void handleInput(const InputHandler& input) override;
 };
 
-#endif // PAUSESTATE_H
+#endif

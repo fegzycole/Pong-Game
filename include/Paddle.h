@@ -1,4 +1,5 @@
 #ifndef PADDLE_H
+
 #define PADDLE_H
 
 #include "GameObject.h"
@@ -20,4 +21,4 @@ public:
     void reset();
 };
 
-#endif // PADDLE_H
+#endif

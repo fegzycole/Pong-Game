@@ -1,23 +1,24 @@
 #ifndef SCOREBOARD_H
+
 #define SCOREBOARD_H
 
 class ScoreBoard {
 private:
-    int playerScore;
-    int aiScore;
+    int leftScore;
+    int rightScore;
     int winningScore;
 
 public:
     ScoreBoard(int winScore);
 
-    void incrementPlayer() { playerScore++; }
-    void incrementAI() { aiScore++; }
+    void incrementLeft() { leftScore++; }
+    void incrementRight() { rightScore++; }
     void reset();
 
-    int getPlayerScore() const { return playerScore; }
-    int getAIScore() const { return aiScore; }
+    int getLeftScore() const { return leftScore; }
+    int getRightScore() const { return rightScore; }
     bool hasWinner() const;
-    bool playerWon() const { return playerScore >= winningScore; }
+    bool leftWon() const { return leftScore >= winningScore; }
 };
 
-#endif // SCOREBOARD_H
+#endif

@@ -1,16 +1,29 @@
-#include "../include/PlayState.h"
-#include "../include/PauseState.h"
-#include "../include/GameOverState.h"
-#include "../include/Game.h"
-#include "../include/Paddle.h"
-#include "../include/Ball.h"
-#include "../include/AI.h"
-#include "../include/ScoreBoard.h"
-#include "../include/CollisionDetector.h"
-#include "../include/Renderer.h"
-#include "../include/InputHandler.h"
-#include "../include/Constants.h"
+#include "PlayState.h"
+
+#include "PauseState.h"
+
+#include "GameOverState.h"
+
+#include "Game.h"
+
+#include "Paddle.h"
+
+#include "Ball.h"
+
+#include "AI.h"
+
+#include "ScoreBoard.h"
+
+#include "CollisionDetector.h"
+
+#include "Renderer.h"
+
+#include "InputHandler.h"
+
+#include "Constants.h"
+
 #include <random>
+
 #include <string>
 
 PlayState::PlayState(Game* gameContext, GameMode mode)
@@ -24,7 +37,6 @@ PlayState::PlayState(Game* gameContext, GameMode mode)
     int screenWidth = game->getScreenWidth();
     int screenHeight = game->getScreenHeight();
 
-    // Create left paddle (Player 1)
     leftPaddle = std::make_unique<Paddle>(
         Constants::PADDLE_OFFSET,
         screenHeight / 2.0f - Constants::PADDLE_HEIGHT / 2.0f,
@@ -34,7 +46,6 @@ PlayState::PlayState(Game* gameContext, GameMode mode)
         screenHeight
     );
 
-    // Create right paddle (AI or Player 2)
     rightPaddle = std::make_unique<Paddle>(
         screenWidth - Constants::PADDLE_OFFSET - Constants::PADDLE_WIDTH,
         screenHeight / 2.0f - Constants::PADDLE_HEIGHT / 2.0f,
@@ -44,14 +55,12 @@ PlayState::PlayState(Game* gameContext, GameMode mode)
         screenHeight
     );
 
-    // Create ball
     ball = std::make_unique<Ball>(
         screenWidth / 2.0f,
         screenHeight / 2.0f,
         Constants::BALL_RADIUS
     );
 
-    // Create AI only in VS_AI mode
     if (gameMode == GameMode::VS_AI) {
         ai = std::make_unique<AI>(
             Constants::AI_REACTION_TIME,
@@ -62,7 +71,6 @@ PlayState::PlayState(Game* gameContext, GameMode mode)
         );
     }
 
-    // Create scoreboard
     scoreBoard = std::make_unique<ScoreBoard>(Constants::WINNING_SCORE);
 }
 
@@ -77,7 +85,7 @@ void PlayState::exit() {
 }
 
 void PlayState::update(float deltaTime) {
-    // Handle serve delay
+
     if (waitingToServe) {
         serveTimer -= deltaTime;
         if (serveTimer <= 0) {
@@ -87,36 +95,29 @@ void PlayState::update(float deltaTime) {
         return;
     }
 
-    // Update AI (only in VS_AI mode)
     if (gameMode == GameMode::VS_AI && ai) {
         ai->update(deltaTime, *ball, *rightPaddle);
     }
 
-    // Update game objects
     leftPaddle->update(deltaTime);
     rightPaddle->update(deltaTime);
     ball->update(deltaTime);
 
-    // Handle collisions
     handleCollisions();
 
-    // Check scoring
     checkScoring();
 }
 
 void PlayState::render(Renderer& renderer) {
-    // Draw center line
+
     drawCenterLine(renderer);
 
-    // Draw game objects
     leftPaddle->render(renderer);
     rightPaddle->render(renderer);
     ball->render(renderer);
 
-    // Draw scores
     drawScores(renderer);
 
-    // Draw serve countdown if waiting
     if (waitingToServe) {
         int centerX = renderer.getWidth() / 2;
         int centerY = renderer.getHeight() / 2;
@@ -128,21 +129,19 @@ void PlayState::render(Renderer& renderer) {
 }
 
 void PlayState::handleInput(const InputHandler& input) {
-    // Pause game
+
     if (input.isKeyJustPressed(SDL_SCANCODE_ESCAPE)) {
         game->pauseState(std::make_unique<PauseState>(game));
         return;
     }
 
-    // Player 1 movement (W/S keys)
     if (input.isKeyPressed(SDL_SCANCODE_W)) {
-        leftPaddle->moveUp(1.0f / 60.0f);  // Assume 60 FPS for input
+        leftPaddle->moveUp(1.0f / 60.0f);
     }
     if (input.isKeyPressed(SDL_SCANCODE_S)) {
         leftPaddle->moveDown(1.0f / 60.0f);
     }
 
-    // Player 2 movement (Arrow keys) - only in VS_PLAYER mode
     if (gameMode == GameMode::VS_PLAYER) {
         if (input.isKeyPressed(SDL_SCANCODE_UP)) {
             rightPaddle->moveUp(1.0f / 60.0f);
@@ -168,27 +167,23 @@ void PlayState::handleCollisions() {
 
     int screenHeight = game->getScreenHeight();
 
-    // Wall collisions
     if (CollisionDetector::checkBallTopWall(*ball)) {
         ball->reverseY();
-        ball->setY(ball->getRadius());  // Prevent sticking
+        ball->setY(ball->getRadius());
     }
     if (CollisionDetector::checkBallBottomWall(*ball, screenHeight)) {
         ball->reverseY();
         ball->setY(screenHeight - ball->getRadius());
     }
 
-    // Paddle collisions
     if (CollisionDetector::checkBallPaddle(*ball, *leftPaddle)) {
         ball->reverseX();
         ball->increaseSpeed();
 
-        // Add spin based on where ball hits paddle
         float paddleCenter = leftPaddle->getY() + leftPaddle->getHeight() / 2.0f;
         float hitPosition = (ball->getY() - paddleCenter) / (leftPaddle->getHeight() / 2.0f);
         ball->addSpin(hitPosition * Constants::MAX_SPIN_FACTOR);
 
-        // Prevent sticking
         ball->setX(leftPaddle->getX() + leftPaddle->getWidth() + ball->getRadius() + 1);
     }
 
@@ -196,12 +191,10 @@ void PlayState::handleCollisions() {
         ball->reverseX();
         ball->increaseSpeed();
 
-        // Add spin
         float paddleCenter = rightPaddle->getY() + rightPaddle->getHeight() / 2.0f;
         float hitPosition = (ball->getY() - paddleCenter) / (rightPaddle->getHeight() / 2.0f);
         ball->addSpin(hitPosition * Constants::MAX_SPIN_FACTOR);
 
-        // Prevent sticking
         ball->setX(rightPaddle->getX() - ball->getRadius() - 1);
     }
 }
@@ -211,24 +204,23 @@ void PlayState::checkScoring() {
 
     int screenWidth = game->getScreenWidth();
 
-    // Check if ball went off screen
     if (CollisionDetector::checkBallLeftBounds(*ball)) {
-        // AI scores
-        scoreBoard->incrementAI();
+
+        scoreBoard->incrementRight();
         resetRound();
 
         if (scoreBoard->hasWinner()) {
-            // Transition to game over state
-            game->changeState(std::make_unique<GameOverState>(game, scoreBoard->playerWon()));
+
+            game->changeState(std::make_unique<GameOverState>(game, scoreBoard->leftWon(), gameMode));
         }
     } else if (CollisionDetector::checkBallRightBounds(*ball, screenWidth)) {
-        // Player scores
-        scoreBoard->incrementPlayer();
+
+        scoreBoard->incrementLeft();
         resetRound();
 
         if (scoreBoard->hasWinner()) {
-            // Transition to game over state
-            game->changeState(std::make_unique<GameOverState>(game, scoreBoard->playerWon()));
+
+            game->changeState(std::make_unique<GameOverState>(game, scoreBoard->leftWon(), gameMode));
         }
     }
 }
@@ -259,13 +251,11 @@ void PlayState::drawCenterLine(Renderer& renderer) {
 
 void PlayState::drawScores(Renderer& renderer) {
     int scoreY = 20;
-    int digitSize = 40;  // Size for text display
+    int digitSize = 40;
 
-    // Player score (left side - quarter from left edge)
-    std::string playerScoreStr = std::to_string(scoreBoard->getPlayerScore());
-    renderer.drawText(playerScoreStr, renderer.getWidth() / 4 - 10, scoreY, digitSize);
+    std::string leftScoreStr = std::to_string(scoreBoard->getLeftScore());
+    renderer.drawText(leftScoreStr, renderer.getWidth() / 4 - 10, scoreY, digitSize);
 
-    // AI score (right side - three quarters from left edge)
-    std::string aiScoreStr = std::to_string(scoreBoard->getAIScore());
-    renderer.drawText(aiScoreStr, (renderer.getWidth() * 3) / 4 - 10, scoreY, digitSize);
+    std::string rightScoreStr = std::to_string(scoreBoard->getRightScore());
+    renderer.drawText(rightScoreStr, (renderer.getWidth() * 3) / 4 - 10, scoreY, digitSize);
 }

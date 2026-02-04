@@ -1,16 +1,19 @@
-#include "../include/CollisionDetector.h"
-#include "../include/Ball.h"
-#include "../include/Paddle.h"
+#include "CollisionDetector.h"
+
+#include "Ball.h"
+
+#include "Paddle.h"
+
 #include <cmath>
+
 #include <algorithm>
 
 bool CollisionDetector::checkCircleRect(float circleX, float circleY, float radius,
                                         float rectX, float rectY, float rectW, float rectH) {
-    // Find closest point on rectangle to circle
+
     float closestX = std::max(rectX, std::min(circleX, rectX + rectW));
     float closestY = std::max(rectY, std::min(circleY, rectY + rectH));
 
-    // Distance between circle center and closest point
     float distanceX = circleX - closestX;
     float distanceY = circleY - closestY;
     float distanceSquared = distanceX * distanceX + distanceY * distanceY;

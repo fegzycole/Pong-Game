@@ -1,11 +1,12 @@
 #ifndef MENUSTATE_H
+
 #define MENUSTATE_H
 
 #include "GameStateBase.h"
 
 class MenuState : public GameStateBase {
 private:
-    int selectedOption;  // 0 = Start, 1 = Quit
+    int selectedOption;
 
 public:
     explicit MenuState(Game* gameContext);
@@ -17,4 +18,4 @@ public:
     void handleInput(const InputHandler& input) override;
 };
 
-#endif // MENUSTATE_H
+#endif

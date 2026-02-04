@@ -1,4 +1,5 @@
 #ifndef BALL_H
+
 #define BALL_H
 
 #include "GameObject.h"
@@ -29,4 +30,4 @@ public:
     float getRadius() const { return radius; }
 };
 
-#endif // BALL_H
+#endif

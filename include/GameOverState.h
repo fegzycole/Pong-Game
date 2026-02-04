@@ -1,15 +1,19 @@
 #ifndef GAMEOVERSTATE_H
+
 #define GAMEOVERSTATE_H
 
 #include "GameStateBase.h"
 
+#include "Constants.h"
+
 class GameOverState : public GameStateBase {
 private:
-    bool playerWon;
-    int selectedOption;  // 0 = Play Again, 1 = Menu
+    bool leftWon;
+    GameMode gameMode;
+    int selectedOption;
 
 public:
-    explicit GameOverState(Game* gameContext, bool playerWon);
+    explicit GameOverState(Game* gameContext, bool leftWon, GameMode mode);
 
     void enter() override;
     void exit() override;
@@ -18,4 +22,4 @@ public:
     void handleInput(const InputHandler& input) override;
 };
 
-#endif // GAMEOVERSTATE_H
+#endif

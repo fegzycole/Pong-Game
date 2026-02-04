@@ -1,4 +1,5 @@
 #ifndef GAMESTATEBASE_H
+
 #define GAMESTATEBASE_H
 
 class Game;
@@ -7,7 +8,7 @@ class InputHandler;
 
 class GameStateBase {
 protected:
-    Game* game;  // Non-owning pointer to game context
+    Game* game;
 
 public:
     explicit GameStateBase(Game* gameContext);
@@ -20,4 +21,4 @@ public:
     virtual void handleInput(const InputHandler& input) = 0;
 };
 
-#endif // GAMESTATEBASE_H
+#endif

@@ -1,4 +1,5 @@
 #ifndef AI_H
+
 #define AI_H
 
 #include <random>
@@ -8,10 +9,10 @@ class Paddle;
 
 class AI {
 private:
-    float reactionTime;          // Delay before responding (ms)
-    float maxSpeed;              // Speed multiplier for AI
-    float lastReactionTime;      // Timer for reaction delay
-    float targetY;               // Where AI thinks ball will be
+    float reactionTime;
+    float maxSpeed;
+    float lastReactionTime;
+    float targetY;
     int screenHeight;
     int screenWidth;
 
@@ -30,4 +31,4 @@ private:
     void calculateTargetPosition(const Ball& ball, float paddleX);
 };
 
-#endif // AI_H
+#endif

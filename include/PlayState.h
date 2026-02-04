@@ -1,9 +1,13 @@
 #ifndef PLAYSTATE_H
+
 #define PLAYSTATE_H
 
 #include "GameStateBase.h"
+
 #include "Constants.h"
+
 #include <memory>
+
 #include <random>
 
 class Paddle;
@@ -45,4 +49,4 @@ private:
     void drawScores(Renderer& renderer);
 };
 
-#endif // PLAYSTATE_H
+#endif

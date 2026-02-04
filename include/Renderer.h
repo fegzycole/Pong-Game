@@ -1,8 +1,11 @@
 #ifndef RENDERER_H
+
 #define RENDERER_H
 
 #include <SDL2/SDL.h>
+
 #include <SDL2/SDL_ttf.h>
+
 #include <string>
 
 class Renderer {
@@ -17,7 +20,6 @@ public:
     Renderer(int width, int height, const std::string& title);
     ~Renderer();
 
-    // Delete copy constructor and assignment (non-copyable)
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
 
@@ -36,4 +38,4 @@ public:
     int getHeight() const { return screenHeight; }
 };
 
-#endif // RENDERER_H
+#endif
